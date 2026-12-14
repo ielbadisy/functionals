@@ -7,6 +7,8 @@
   progress bar, `.seed` and `.on_error` work as they do locally.
 - New `fcluster()` opens the workers. Machines that cannot be reached are skipped
   with the reason. Tasks of a lost worker or machine run again elsewhere.
+- New `fnodes()` shows the machines in one table (name, workers, cores, memory, R
+  version) and `fstop()` closes them.
 - New `feval()` runs R code on each machine, and `finstall()` installs packages
   on all machines, from a repository or from local source files.
 - The package now needs R >= 4.0.0.
