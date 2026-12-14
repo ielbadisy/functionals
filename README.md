@@ -1,7 +1,8 @@
 
 # functionals: Functional mapping with parallelism and progress bars
 
-[![CRAN status](https://www.r-pkg.org/badges/version/functionals)](https://CRAN.R-project.org/package=functionals)
+[![CRAN
+status](https://www.r-pkg.org/badges/version/functionals)](https://CRAN.R-project.org/package=functionals)
 
 ## Overview
 
@@ -39,6 +40,29 @@ As of `0.6.0`, every mapper also takes `.on_error` (`"stop"` / `"pass"`
 | `freduce()`  | `.x`, `.f`, `...`                     | scalar/list | Reduce `.x` using a binary function `.f`                    |
 | `fcompose()` | any number of functions `f1, f2, ...` | function    | Compose multiple functions: `f1(f2(...(x)))`                |
 | `fapply()`   | `.x`, `.f`, `ncores`, `pb`, `...`     | list        | Core internal utility for applying a function over `.x`     |
+
+## Several machines
+
+One R session can use other machines as workers. Each machine needs R
+and SSH access without a password. `functionals` does not have to be
+installed there, and no port has to be opened.
+
+``` r
+nodes <- c(localhost = 4, node1 = 8, "ana@node2" = 16)   # workers per machine
+
+fmap(1:1000, sim, nodes = nodes, pb = TRUE, .seed = 2026)
+
+# keep the workers open between calls, and control the machines
+cl <- fcluster(nodes)
+finstall(cl, c("survival", "mypackage_0.1.0.tar.gz"))     # install on all machines
+feval(cl, parallel::detectCores())                        # run code on each machine
+frepeat(times = 1000, expr = one_run, cl = cl, .seed = 1)
+parallel::stopCluster(cl)
+```
+
+Global objects and packages used by the function are sent automatically.
+If a worker or a machine is lost, its tasks run again on the others, and
+with `.seed` the results are the same.
 
 ## Syntax Equivalence
 
@@ -145,7 +169,7 @@ slow <- function(x) {
 }
 
 fmap(1:4, slow, ncores = 2, pb = TRUE)
-#>                                                                                 [                              ]   0% 0/4 elapsed 00:00                                                                                [=======                       ]  25% 1/4 elapsed 00:00 eta 00:00                                                                                [===============               ]  50% 2/4 elapsed 00:00 eta 00:00                                                                                [======================        ]  75% 3/4 elapsed 00:00 eta 00:00                                                                                [==============================] 100% 4/4 elapsed 00:01 eta 00:00
+#>                                                                                 [                              ]   0% 0/4 elapsed 00:00                                                                                [=======                       ]  25% 1/4 elapsed 00:00 eta 00:01                                                                                [===============               ]  50% 2/4 elapsed 00:00 eta 00:00                                                                                [======================        ]  75% 3/4 elapsed 00:00 eta 00:00                                                                                [==============================] 100% 4/4 elapsed 00:01 eta 00:00
 #> [[1]]
 #> [1] 1
 #> 
