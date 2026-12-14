@@ -3,7 +3,7 @@ skip_on_cran()
 
 with_cl <- function(code, n = 2) {
   cl <- fcluster(c(localhost = n))
-  on.exit(parallel::stopCluster(cl))
+  on.exit(fstop(cl))
   code(cl)
 }
 glob <- function(nm, v) {
@@ -129,7 +129,22 @@ test_that("finstall installs a local source package", {
 test_that("an unreachable machine or a closed cluster gives a clear error", {
   expect_error(suppressWarnings(fcluster(c("no-such-host.invalid" = 1), timeout = 15)), "no worker")
   cl <- fcluster(c(localhost = 1))
-  parallel::stopCluster(cl)
+  fstop(cl)
   expect_error(fmap(1:2, sqrt, cl = cl), "closed or lost")
   expect_error(fmap(1:2, sqrt, cl = cl, nodes = c(localhost = 1)), "not both")
+})
+
+test_that("fnodes describes the machines and fstop closes them", {
+  cl <- fcluster(c(localhost = 2))
+  d <- fnodes(cl)
+  expect_identical(d$name, Sys.info()[["nodename"]])
+  expect_identical(c(d$workers, d$lost), c(2L, 0L))
+  expect_identical(d$r, as.character(getRversion()))
+  suppressWarnings(fmap(1:4, function(i) if (i == 1) tools::pskill(Sys.getpid(), 9), .on_error = "fill", cl = cl))
+  d <- fnodes(cl)
+  expect_identical(c(d$workers, d$lost), c(0L, 2L))
+  expect_identical(d$name, NA_character_)
+  expect_null(fstop(cl))
+  psock <- parallel::makeCluster(1)
+  expect_null(fstop(psock))
 })
