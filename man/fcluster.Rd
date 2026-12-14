@@ -40,7 +40,7 @@ copied: put them in a package and use [finstall()].}
 }
 \value{
 An object of class `"fcluster"`, also a `parallel` cluster. Close it
-  with [parallel::stopCluster()].
+  with [fstop()].
 }
 \description{
 Starts R workers on this machine and on remote machines over SSH, and returns
@@ -66,7 +66,7 @@ stops answering is detected after about one minute.
 \donttest{
 cl <- fcluster(c(localhost = 2))
 fmap(1:4, function(i) i^2, cl = cl)
-parallel::stopCluster(cl)
+fstop(cl)
 }
 \dontrun{
 # one call, the workers are closed at the end
@@ -75,6 +75,6 @@ fmap(1:100, function(i) mean(rnorm(1e6)), .seed = 1, pb = TRUE,
 }
 }
 \seealso{
-[feval()] to run code on the machines, [finstall()] to install
+[fnodes()] to see the machines, [feval()] to run code on the machines, [finstall()] to install
   packages on them.
 }

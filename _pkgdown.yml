@@ -40,6 +40,8 @@ reference:
   - title: "Several machines"
     contents:
       - fcluster
+      - fnodes
+      - fstop
       - feval
       - finstall
   - title: "Deprecated"
