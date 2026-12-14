@@ -37,16 +37,16 @@
 #' stops answering is detected after about one minute.
 #'
 #' @return An object of class `"fcluster"`, also a `parallel` cluster. Close it
-#'   with [parallel::stopCluster()].
+#'   with [fstop()].
 #'
-#' @seealso [feval()] to run code on the machines, [finstall()] to install
+#' @seealso [fnodes()] to see the machines, [feval()] to run code on the machines, [finstall()] to install
 #'   packages on them.
 #'
 #' @examples
 #' \donttest{
 #' cl <- fcluster(c(localhost = 2))
 #' fmap(1:4, function(i) i^2, cl = cl)
-#' parallel::stopCluster(cl)
+#' fstop(cl)
 #' }
 #' \dontrun{
 #' # one call, the workers are closed at the end

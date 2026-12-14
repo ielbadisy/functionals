@@ -19,7 +19,7 @@
 #' cl <- fcluster(c(localhost = 2))
 #' feval(cl, R.version.string)
 #' feval(cl, x <- n + 1, n = 1, .all = TRUE)
-#' parallel::stopCluster(cl)
+#' fstop(cl)
 #' }
 #' @export
 feval <- function(cl, expr, ..., .all = FALSE) {
