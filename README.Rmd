@@ -65,10 +65,11 @@ fmap(1:1000, sim, nodes = nodes, pb = TRUE, .seed = 2026)
 
 # keep the workers open between calls, and control the machines
 cl <- fcluster(nodes)
+fnodes(cl)                                                # machines, cores, memory, R version
 finstall(cl, c("survival", "mypackage_0.1.0.tar.gz"))     # install on all machines
-feval(cl, parallel::detectCores())                        # run code on each machine
+feval(cl, list.files("data"))                             # run code on each machine
 frepeat(times = 1000, expr = one_run, cl = cl, .seed = 1)
-parallel::stopCluster(cl)
+fstop(cl)
 ```
 
 Global objects and packages used by the function are sent automatically. If a
