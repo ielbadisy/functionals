@@ -12,7 +12,7 @@
 #' @param ncores Number of cores to use (default: 1 = sequential).
 #' @param pb Show progress bar? (default: FALSE). When enabled, progress is driven by
 #' completed tasks. In parallel mode, updates occur as workers return results.
-#' @param cl A cluster object (from parallel::makeCluster), or integer for core count.
+#' @param cl A cluster object, from [fcluster()] or [parallel::makeCluster()].
 #' @param load_balancing Logical. Use `parLapplyLB` if `TRUE` (default: `FALSE`).
 #' @param .on_error How to handle an error thrown by `.f`. `"stop"` (default)
 #'   aborts the whole run, matching base `lapply()`. `"pass"` keeps going and
@@ -27,6 +27,9 @@
 #'   independent of `ncores` or task-completion order. The caller's global RNG
 #'   state is restored on exit.
 #' @param ... Additional arguments passed to `.f`.
+#' @param nodes Optional machines and number of workers, for example
+#'   `c(localhost = 4, node1 = 8)`. Workers are opened over SSH for this call and
+#'   closed at the end. See [fcluster()].
 #'
 #' @return A list of results.
 #'
@@ -60,11 +63,33 @@
 #' @export
 
 fapply <- function(.x, .f, ncores = 1, pb = FALSE, cl = NULL, load_balancing = TRUE,
-                   .on_error = c("stop", "pass", "fill"), .fill = NULL, .seed = NULL, ...) {
+                   .on_error = c("stop", "pass", "fill"), .fill = NULL, .seed = NULL, ..., nodes = NULL) {
   .f <- match.fun(.f)
   .on_error <- match.arg(.on_error)
   if (!is.vector(.x) || is.object(.x)) .x <- as.list(.x)
   if (!length(.x)) return(list())
+
+  if (!is.null(nodes)) {
+    if (!is.null(cl)) stop("use either `cl` or `nodes`, not both.", call. = FALSE)
+    cl <- nodes
+    if (!inherits(nodes, "cluster")) {
+      cl <- fcluster(nodes)
+      on.exit(stopCluster(cl), add = TRUE)
+    }
+  }
+  if (inherits(cl, "fcluster")) {
+    seeds <- if (!is.null(.seed)) {
+      .rng0 <- .rng_snapshot()
+      on.exit(.rng_restore(.rng0), add = TRUE)
+      .rng_streams(.seed, length(.x))
+    }
+    pb_bar <- if (isTRUE(pb)) functionals_progress_bar(min = 0, max = length(.x))
+    if (!is.null(pb_bar)) on.exit(pb_bar$kill(), add = TRUE)
+    out <- .fcluster_run(cl, .x, .f, seeds, .on_error, .fill, pb_bar, ...)
+    if (!is.null(names(.x))) names(out) <- names(.x)
+    if (identical(.on_error, "pass")) .warn_failures(out)
+    return(out)
+  }
 
   ncores <- .norm_ncores(ncores)
 

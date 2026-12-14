@@ -14,7 +14,9 @@ frepeat(
   .seed = NULL,
   .on_error = c("stop", "pass", "fill"),
   .fill = NULL,
-  ...
+  ...,
+  cl = NULL,
+  nodes = NULL
 )
 }
 \arguments{
@@ -40,6 +42,12 @@ independent of `ncores`. The caller's global RNG state is restored on exit.}
 \item{.fill}{Replacement for failed replicates when `.on_error = "fill"`.}
 
 \item{...}{Additional arguments passed to the function `expr` if it is callable.}
+
+\item{cl}{Optional cluster, from [fcluster()] or [parallel::makeCluster()].}
+
+\item{nodes}{Optional machines and number of workers, for example
+`c(localhost = 4, node1 = 8)`. Workers are opened over SSH for this call and
+closed at the end. See [fcluster()].}
 }
 \value{
 A list of outputs (or a simplified array if `simplify = TRUE`) from evaluating `expr` multiple times.
