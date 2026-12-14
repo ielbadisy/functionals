@@ -52,6 +52,29 @@ deprecated: use `fmap()` to collect results or `fwalk()` for side effects.
 
 
 
+## Several machines
+
+One R session can use other machines as workers. Each machine needs R and SSH
+access without a password. `functionals` does not have to be installed there, and
+no port has to be opened.
+
+```{r, eval=FALSE}
+nodes <- c(localhost = 4, node1 = 8, "ana@node2" = 16)   # workers per machine
+
+fmap(1:1000, sim, nodes = nodes, pb = TRUE, .seed = 2026)
+
+# keep the workers open between calls, and control the machines
+cl <- fcluster(nodes)
+finstall(cl, c("survival", "mypackage_0.1.0.tar.gz"))     # install on all machines
+feval(cl, parallel::detectCores())                        # run code on each machine
+frepeat(times = 1000, expr = one_run, cl = cl, .seed = 1)
+parallel::stopCluster(cl)
+```
+
+Global objects and packages used by the function are sent automatically. If a
+worker or a machine is lost, its tasks run again on the others, and with `.seed`
+the results are the same.
+
 ## Syntax Equivalence
 
 | Task                     | `functionals` Example                                              | `purrr` Example                                    | Base R                                    |
