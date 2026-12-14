@@ -14,7 +14,8 @@ fapply(
   .on_error = c("stop", "pass", "fill"),
   .fill = NULL,
   .seed = NULL,
-  ...
+  ...,
+  nodes = NULL
 )
 }
 \arguments{
@@ -27,7 +28,7 @@ fapply(
 \item{pb}{Show progress bar? (default: FALSE). When enabled, progress is driven by
 completed tasks. In parallel mode, updates occur as workers return results.}
 
-\item{cl}{A cluster object (from parallel::makeCluster), or integer for core count.}
+\item{cl}{A cluster object, from [fcluster()] or [parallel::makeCluster()].}
 
 \item{load_balancing}{Logical. Use `parLapplyLB` if `TRUE` (default: `FALSE`).}
 
@@ -47,6 +48,10 @@ independent of `ncores` or task-completion order. The caller's global RNG
 state is restored on exit.}
 
 \item{...}{Additional arguments passed to `.f`.}
+
+\item{nodes}{Optional machines and number of workers, for example
+`c(localhost = 4, node1 = 8)`. Workers are opened over SSH for this call and
+closed at the end. See [fcluster()].}
 }
 \value{
 A list of results.

@@ -17,6 +17,10 @@
 #'   `"pass"`, or `"fill"`. See [fapply()].
 #' @param .fill Replacement for failed replicates when `.on_error = "fill"`.
 #' @param ... Additional arguments passed to the function `expr` if it is callable.
+#' @param cl Optional cluster, from [fcluster()] or [parallel::makeCluster()].
+#' @param nodes Optional machines and number of workers, for example
+#'   `c(localhost = 4, node1 = 8)`. Workers are opened over SSH for this call and
+#'   closed at the end. See [fcluster()].
 #'
 #' @return A list of outputs (or a simplified array if `simplify = TRUE`) from evaluating `expr` multiple times.
 #'
@@ -50,7 +54,7 @@
 #' @export
 
 frepeat <- function(.x = NULL, times, expr, simplify = FALSE, ncores = NULL, pb = FALSE,
-                    .seed = NULL, .on_error = c("stop", "pass", "fill"), .fill = NULL, ...) {
+                    .seed = NULL, .on_error = c("stop", "pass", "fill"), .fill = NULL, ..., cl = NULL, nodes = NULL) {
   .on_error <- match.arg(.on_error)
   out <- if (is.function(expr)) {
     fapply(
@@ -59,13 +63,13 @@ frepeat <- function(.x = NULL, times, expr, simplify = FALSE, ncores = NULL, pb 
         if (is.null(.x)) expr(...) else expr(.x, ...)
       },
       ncores = ncores, pb = pb,
-      .seed = .seed, .on_error = .on_error, .fill = .fill
+      .seed = .seed, .on_error = .on_error, .fill = .fill, cl = cl, nodes = nodes
     )
   } else {
     fapply(
       seq_len(times), function(i) eval(expr),
       ncores = ncores, pb = pb,
-      .seed = .seed, .on_error = .on_error, .fill = .fill
+      .seed = .seed, .on_error = .on_error, .fill = .fill, cl = cl, nodes = nodes
     )
   }
   if (simplify) simplify2array(out) else out

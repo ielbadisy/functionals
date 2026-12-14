@@ -12,7 +12,9 @@ fmapr(
   .on_error = c("stop", "pass", "fill"),
   .fill = NULL,
   .seed = NULL,
-  ...
+  ...,
+  cl = NULL,
+  nodes = NULL
 )
 }
 \arguments{
@@ -32,6 +34,12 @@ fmapr(
 \item{.seed}{Optional single number for reproducible per-row RNG streams.}
 
 \item{...}{Additional arguments passed to `.f`.}
+
+\item{cl}{Optional cluster, from [fcluster()] or [parallel::makeCluster()].}
+
+\item{nodes}{Optional machines and number of workers, for example
+`c(localhost = 4, node1 = 8)`. Workers are opened over SSH for this call and
+closed at the end. See [fcluster()].}
 }
 \value{
 A list of results returned by applying `.f` to each row as a list.

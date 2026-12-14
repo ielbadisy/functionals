@@ -13,6 +13,10 @@
 #' @param .fill Replacement for failed groups when `.on_error = "fill"`.
 #' @param .seed Optional single number for reproducible per-group RNG streams.
 #' @param ... Additional arguments passed to `.f`.
+#' @param cl Optional cluster, from [fcluster()] or [parallel::makeCluster()].
+#' @param nodes Optional machines and number of workers, for example
+#'   `c(localhost = 4, node1 = 8)`. Workers are opened over SSH for this call and
+#'   closed at the end. See [fcluster()].
 #'
 #' @return A list of results, one for each group defined by `by`.
 #'
@@ -30,10 +34,10 @@
 
 
 fmapg <- function(.df, .f, by, ncores = NULL, pb = FALSE,
-                  .on_error = c("stop", "pass", "fill"), .fill = NULL, .seed = NULL, ...) {
+                  .on_error = c("stop", "pass", "fill"), .fill = NULL, .seed = NULL, ..., cl = NULL, nodes = NULL) {
   stopifnot(is.data.frame(.df), all(by %in% names(.df)))
   groups <- split(.df, .df[by], drop = TRUE)
   .f <- match.fun(.f)
   fapply(groups, .f, ncores = ncores, pb = pb,
-         .on_error = .on_error, .fill = .fill, .seed = .seed, ...)
+         .on_error = .on_error, .fill = .fill, .seed = .seed, ..., cl = cl, nodes = nodes)
 }

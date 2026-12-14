@@ -16,6 +16,10 @@
 #' @param .fill Replacement for failed elements when `.on_error = "fill"`.
 #' @param .seed Optional single number for reproducible per-task RNG streams.
 #' @param ... Additional arguments passed to `.f`.
+#' @param cl Optional cluster, from [fcluster()] or [parallel::makeCluster()].
+#' @param nodes Optional machines and number of workers, for example
+#'   `c(localhost = 4, node1 = 8)`. Workers are opened over SSH for this call and
+#'   closed at the end. See [fcluster()].
 #'
 #' @return A list of results, one for each element of `.x`.
 #'
@@ -38,8 +42,8 @@
 #'
 #' @export
 fmap <- function(.x, .f, ncores = NULL, pb = FALSE,
-                 .on_error = c("stop", "pass", "fill"), .fill = NULL, .seed = NULL, ...) {
+                 .on_error = c("stop", "pass", "fill"), .fill = NULL, .seed = NULL, ..., cl = NULL, nodes = NULL) {
   .f <- match.fun(.f)
   fapply(.x, .f, ncores = ncores, pb = pb,
-         .on_error = .on_error, .fill = .fill, .seed = .seed, ...)
+         .on_error = .on_error, .fill = .fill, .seed = .seed, ..., cl = cl, nodes = nodes)
 }

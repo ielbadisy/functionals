@@ -11,12 +11,20 @@ Description: Provides functional tools such as fmap(), fwalk(), and fapply()
     across sequential, multicore, and cluster-backed execution. A uniform error
     policy keeps a run going when individual tasks fail, and optional per-task
     L'Ecuyer-CMRG random-number streams make parallel Monte Carlo work
-    reproducible regardless of the number of cores. Designed for readable and
+    reproducible regardless of the number of cores. Work can also be spread over
+    several machines from one session through 'SSH', with detection of lost
+    workers. Designed for readable and
     reproducible workflows, including simulation and benchmarking.
 License: MIT + file LICENSE
 Encoding: UTF-8
+Depends:
+    R (>= 4.0.0)
 Imports:
-    parallel
+    codetools,
+    parallel,
+    stats,
+    tools,
+    utils
 Suggests:
     testthat (>= 3.0.0),
     bench,
