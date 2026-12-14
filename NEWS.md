@@ -1,5 +1,15 @@
 # functionals (development version)
 
+- Work can be spread over several machines from one R session. Every mapper gains
+  `nodes`, for example `fmap(x, f, nodes = c(localhost = 4, node1 = 8))`, and
+  `cl`, for a cluster that stays open between calls. Workers are started over SSH
+  through a tunnel, global objects and packages are sent automatically, and the
+  progress bar, `.seed` and `.on_error` work as they do locally.
+- New `fcluster()` opens the workers. Machines that cannot be reached are skipped
+  with the reason. Tasks of a lost worker or machine run again elsewhere.
+- New `feval()` runs R code on each machine, and `finstall()` installs packages
+  on all machines, from a repository or from local source files.
+- The package now needs R >= 4.0.0.
 - Multicore execution with `pb = TRUE` now runs one fork per core instead of
   one fork per task. On 2,000 small tasks with 4 cores it drops from about
   24 s to 0.4 s, matching `parallel::mclapply()`, while the progress bar
