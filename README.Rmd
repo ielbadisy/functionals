@@ -76,6 +76,23 @@ Global objects and packages used by the function are sent automatically. If a
 worker or a machine is lost, its tasks run again on the others, and with `.seed`
 the results are the same.
 
+### Send a job and leave
+
+`fsubmit()` runs a job on another machine, detached from this session. This
+machine can then be shut down or leave the network: the job goes on, and the
+result waits on the other machine until `fresult()` brings it back.
+
+```{r, eval=FALSE}
+job <- fsubmit(fmap(1:2000, sim, ncores = 22, .seed = 2026, pb = TRUE), on = "ana@node1")
+# ... shut down, come back later, in a new R session ...
+fjobs()                  # running / done / failed, with the progress bar
+res <- fresult(job)      # or fresult("<job id>")
+fcancel(job)             # stop the job if needed and delete its files
+```
+
+Here `functionals` and the packages used by `sim` must be installed on the other
+machine (`finstall()`), which must stay on.
+
 ## Syntax Equivalence
 
 | Task                     | `functionals` Example                                              | `purrr` Example                                    | Base R                                    |
