@@ -9,6 +9,10 @@
   with the reason. Tasks of a lost worker or machine run again elsewhere.
 - New `fnodes()` shows the machines in one table (name, workers, cores, memory, R
   version) and `fstop()` closes them.
+- New `fsubmit()` sends a job to another machine and returns at once: the job
+  runs detached, so this machine can be shut down or leave the network. `fjobs()`
+  follows the jobs (status and progress), `fresult()` brings a result back, from
+  any later R session, and `fcancel()` stops a job and deletes its files.
 - New `feval()` runs R code on each machine, and `finstall()` installs packages
   on all machines, from a repository or from local source files.
 - The package now needs R >= 4.0.0.
